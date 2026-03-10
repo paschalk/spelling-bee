@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spelling Bee Showdown</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── LANDING SCREEN ── -->
+    <section id="screen-landing" class="screen active">
+      <h1>🐝 Spelling Bee Showdown</h1>
+      <p class="subtitle">Compete with a friend — who can spell better?</p>
+
+      <div class="card">
+        <label for="player-name">Your Name</label>
+        <input type="text" id="player-name" placeholder="Enter your name" maxlength="20" autocomplete="off" />
+
+        <div class="btn-group">
+          <button id="btn-create" class="btn btn-primary">Create Room</button>
+          <button id="btn-show-join" class="btn btn-secondary">Join Room</button>
+        </div>
+
+        <div id="join-section" class="hidden">
+          <label for="room-code-input">Room Code</label>
+          <input type="text" id="room-code-input" placeholder="e.g. AB3K" maxlength="4" autocomplete="off" />
+          <button id="btn-join" class="btn btn-primary">Join</button>
+        </div>
+      </div>
+
+      <p id="error-msg" class="error hidden"></p>
+    </section>
+
+    <!-- ── WAITING SCREEN (host waits for guest) ── -->
+    <section id="screen-waiting" class="screen hidden">
+      <h2>Room Created!</h2>
+      <div class="card">
+        <p>Share this code with your opponent:</p>
+        <div id="room-code-display" class="room-code"></div>
+        <p class="muted">Waiting for another player to join...</p>
+        <div class="spinner"></div>
+      </div>
+    </section>
+
+    <!-- ── LOBBY SCREEN ── -->
+    <section id="screen-lobby" class="screen hidden">
+      <h2>Game Lobby</h2>
+      <div class="card">
+        <div class="players-preview">
+          <span class="player-badge host" id="lobby-host"></span>
+          <span class="vs">VS</span>
+          <span class="player-badge guest" id="lobby-guest"></span>
+        </div>
+
+        <div id="host-controls">
+          <label for="select-difficulty">Difficulty</label>
+          <select id="select-difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+
+          <label for="select-mode">Game Mode</label>
+          <select id="select-mode">
+            <option value="fixed">10 Rounds</option>
+            <option value="timed">60 Seconds</option>
+          </select>
+
+          <button id="btn-start" class="btn btn-primary btn-large">Start Game</button>
+        </div>
+
+        <div id="guest-waiting" class="hidden">
+          <p class="muted">Waiting for host to start the game...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── COUNTDOWN SCREEN ── -->
+    <section id="screen-countdown" class="screen hidden">
+      <div class="countdown-number" id="countdown-display">3</div>
+    </section>
+
+    <!-- ── GAME SCREEN ── -->
+    <section id="screen-game" class="screen hidden">
+      <div class="game-header">
+        <div class="score-panel left">
+          <div class="score-name" id="game-host-name"></div>
+          <div class="score-value" id="game-host-score">0</div>
+        </div>
+        <div class="round-info">
+          <span id="round-counter"></span>
+          <span id="game-timer" class="hidden"></span>
+        </div>
+        <div class="score-panel right">
+          <div class="score-name" id="game-guest-name"></div>
+          <div class="score-value" id="game-guest-score">0</div>
+        </div>
+      </div>
+
+      <div class="game-area">
+        <button id="btn-listen" class="btn btn-listen">🔊 Listen to the word</button>
+        <button id="btn-hint" class="btn btn-hint">💡 Use Hint (-5 pts)</button>
+        <p id="hint-text" class="hint-text hidden"></p>
+
+        <div class="answer-section">
+          <input type="text" id="answer-input" placeholder="Type the spelling..." maxlength="50" autocomplete="off" spellcheck="false" />
+          <button id="btn-submit" class="btn btn-primary">Submit</button>
+        </div>
+        <p id="answer-status" class="muted hidden"></p>
+      </div>
+
+      <!-- Round result overlay -->
+      <div id="round-result-overlay" class="overlay hidden">
+        <div class="result-card">
+          <h3>Round Result</h3>
+          <p class="correct-word">The word was: <strong id="result-word"></strong></p>
+          <div class="result-players">
+            <div class="result-player" id="result-host"></div>
+            <div class="result-player" id="result-guest"></div>
+          </div>
+          <p class="muted">Next word coming up...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── GAME OVER SCREEN ── -->
+    <section id="screen-gameover" class="screen hidden">
+      <h2 id="winner-text"></h2>
+      <div class="card">
+        <div class="final-scores">
+          <div class="final-player">
+            <div class="final-name" id="final-host-name"></div>
+            <div class="final-score" id="final-host-score"></div>
+          </div>
+          <div class="vs-final">VS</div>
+          <div class="final-player">
+            <div class="final-name" id="final-guest-name"></div>
+            <div class="final-score" id="final-guest-score"></div>
+          </div>
+        </div>
+
+        <div id="rounds-summary">
+          <h3>Round History</h3>
+          <div id="rounds-list"></div>
+        </div>
+
+        <button id="btn-play-again" class="btn btn-primary btn-large">Play Again</button>
+      </div>
+    </section>
+
+    <!-- ── DISCONNECTED SCREEN ── -->
+    <section id="screen-disconnected" class="screen hidden">
+      <h2>Opponent Disconnected</h2>
+      <div class="card">
+        <p id="disconnect-msg"></p>
+        <button class="btn btn-primary" onclick="location.reload()">Back to Home</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
